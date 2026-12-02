@@ -1,0 +1,835 @@
+\documentclass[aspectratio=169]{beamer}
+% Tema UFT. Para gerar a versão com notas do apresentador (segunda tela),
+% troque [ccomp] por [ccomp,notes].
+\usepackage[ccomp]{beamerthemeUFT}
+
+\addbibresource{library.bib}
+\addtobeamertemplate{block begin}{}{\justifying}
+
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, shapes.misc}
+
+% Cores das regiões (as mesmas das figuras)
+\definecolor{rNorte}{HTML}{257de0}
+\definecolor{rNordeste}{HTML}{f47230}
+\definecolor{rCO}{HTML}{00b894}
+\definecolor{rSudeste}{HTML}{f2a600}
+\definecolor{rSul}{HTML}{ee7fac}
+
+\tikzset{
+  aero/.style={circle, draw=azul, fill=white, thick, minimum size=8.6mm,
+               inner sep=0pt, font=\tiny},
+  hub/.style={aero, fill=azul, text=white, minimum size=10mm, font=\scriptsize\bfseries},
+  rota/.style={draw=cinza!70, thick},
+  passo/.style={rectangle, rounded corners, draw=azul, thick, fill=azul!6,
+                minimum height=1.05cm, text width=2.15cm, align=center,
+                font=\scriptsize},
+  seta/.style={-{Stealth}, thick, azul},
+}
+
+% Número grande (destaques)
+\newcommand{\grande}[2]{%
+  {\usebeamercolor[fg]{structure}\fontsize{22}{24}\selectfont\bfseries #1}\\[1pt]
+  {\footnotesize #2}}
+
+% Nota no padrão do template: duas colunas
+\newcommand{\nota}[4]{%
+\note{
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\textbf{Quem apresenta:} #1
+
+\vspace{0.3cm}
+\textbf{O que falar}
+
+\vspace{0.1cm}
+#2
+\end{column}
+\begin{column}{0.48\textwidth}
+\textbf{Ênfase}
+
+\vspace{0.1cm}
+#3
+
+\vspace{0.3cm}
+\textbf{Transição}
+
+\vspace{0.1cm}
+#4
+\end{column}
+\end{columns}
+}}
+
+% ============================================================
+
+\title[Resiliência e Acessibilidade da Malha Aérea Brasileira]
+{Resiliência e Acessibilidade da Malha Aérea Brasileira:\\[2pt]
+{\large uma Revisita, com Dados de 2026, à Análise de 2013}}
+
+\author[Silva, Araujo e Matos]{
+  José Lucas Carvalho Silva \quad Ranor Victor Dos Santos Araujo \quad
+  Ester Arraiz De Matos \\
+  {\small \{lucas.jose1, ranor.victor, ester.arraiz\}@mail.uft.edu.br}
+}
+
+\institute{
+  Teoria dos Grafos -- Ciência da Computação\\
+  Universidade Federal do Tocantins
+}
+
+\date{3 de dezembro de 2026}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+  \nota{José Lucas}{
+  \begin{itemize}
+  \item Apresentar o grupo e o título.
+  \item Explicar ``revisita'': refizemos, com dados atuais, parte de um
+        estudo de 2013 sobre a malha aérea.
+  \end{itemize}}{
+  \begin{itemize}
+  \item Duas perguntas: a malha aguenta perder seus hubs? O Norte é bem
+        conectado?
+  \end{itemize}}{
+  \begin{itemize}
+  \item ``Por que estudar a malha aérea?''
+  \end{itemize}}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Introdução}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}{Motivação}
+\begin{columns}[c]
+\begin{column}{0.55\textwidth}
+\begin{itemize}
+  \item País de dimensões continentais: para longas distâncias, o avião
+        costuma ser a única opção rápida
+  \item No Norte, rios e florestas tornam o avião ainda mais essencial
+  \item O setor cresceu muito e se reorganizou: fusões, saída de empresas,
+        novas rotas
+  \vspace{0.3cm}
+  \item[] \textit{A malha atual é robusta? Ela atende bem todas as regiões?}
+\end{itemize}
+\end{column}
+\begin{column}{0.4\textwidth}
+\centering
+\grande{37 mi $\rightarrow$ 107 mi}{passageiros por ano, de 2003 a 2012}
+
+\vspace{0.6cm}
+\grande{101,2 mi}{passageiros domésticos em 2025, \\ primeira vez acima de 100
+milhões\citefull{anacdemanda}}
+\end{column}
+\end{columns}
+
+\nota{José Lucas}{
+\begin{itemize}
+\item O avião integra o país; no Norte, muitas vezes é a única ligação
+      rápida entre capitais.
+\item O volume triplicou entre 2003 e 2012 e, em 2025, passou de 100
+      milhões de passageiros domésticos pela primeira vez.
+\end{itemize}}{
+\begin{itemize}
+\item Mais passageiros e uma malha reorganizada: as conclusões antigas ainda
+      valem?
+\end{itemize}}{
+\begin{itemize}
+\item ``Já existe um estudo sobre isso, de 2013.''
+\end{itemize}}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}{O ponto de partida: a malha de 2013}
+\citefullAuthorYear{couto2015} modelaram os voos de outubro de 2013 como um grafo:
+
+\vspace{0.4cm}
+\begin{columns}[T]
+\begin{column}{0.24\textwidth}\centering
+\grande{120}{aeroportos}
+\end{column}
+\begin{column}{0.24\textwidth}\centering
+\grande{726}{conexões dirigidas}
+\end{column}
+\begin{column}{0.24\textwidth}\centering
+\grande{$\approx$3}{voos, em média, entre \\ duas cidades}
+\end{column}
+\begin{column}{0.24\textwidth}\centering
+\grande{6}{componentes sem Viracopos, \\ Guarulhos e Brasília}
+\end{column}
+\end{columns}
+
+\vspace{0.6cm}
+\begin{block}{Conclusões de 2013}
+Rede conexa, \textbf{mundo pequeno} e com distribuição de grau em
+\textbf{lei de potência}: poucos hubs muito conectados e muitos aeroportos com
+poucas ligações.
+\end{block}
+
+\nota{José Lucas}{
+\begin{itemize}
+\item Couto et al. (2015) é o artigo que replicamos.
+\item Ler os quatro números: 120 aeroportos, 726 conexões, cerca de 3 voos,
+      6 componentes sem os três hubs.
+\end{itemize}}{
+\begin{itemize}
+\item ``Mundo pequeno'': poucos voos separam quaisquer duas cidades.
+\item ``Lei de potência'': poucos hubs concentram as ligações.
+\end{itemize}}{
+\begin{itemize}
+\item ``Treze anos depois, isso ainda vale?''
+\end{itemize}}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}{Perguntas do trabalho}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{block}{1. Resiliência}
+Quão resiliente é a malha atual à remoção de seus principais
+\emph{hubs}?
+
+\vspace{0.2cm}
+$\rightarrow$ remover os aeroportos de maior grau e contar os componentes
+conexos com \textbf{busca em profundidade (DFS)}
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{2. Acessibilidade}
+Quão acessíveis são as capitais do Norte em comparação com o restante do
+país?
+
+\vspace{0.2cm}
+$\rightarrow$ medir o número mínimo de voos entre capitais com
+\textbf{busca em largura (BFS)}
+\end{block}
+\end{column}
+\end{columns}
+
+\vspace{0.5cm}
+\centering
+Estudo \textbf{reduzido e atualizado}: voos regulares de \textbf{outubro de 2026}
+
+\nota{José Lucas}{
+\begin{itemize}
+\item Duas perguntas, cada uma respondida com um algoritmo clássico da
+      disciplina.
+\item Mesmo mês de 2013 (outubro), para comparar de forma justa.
+\end{itemize}}{
+\begin{itemize}
+\item DFS para componentes; BFS para distâncias.
+\end{itemize}}{
+\begin{itemize}
+\item ``Antes, como transformamos voos em um grafo.''
+\end{itemize}}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}{A malha aérea como grafo}
+\begin{columns}[c]
+\begin{column}{0.5\textwidth}
+\begin{itemize}
+  \item \textbf{Vértice}: aeroporto
+  \item \textbf{Aresta} $\{u,v\}$: há voo direto entre $u$ e $v$
+        (grafo não dirigido)
+  \item \textbf{Grau} $d(v)$: com quantos aeroportos $v$ tem voo direto
+  \item \textbf{Distância} $d(u,v)$: número mínimo de voos de $u$ até $v$
+  \item \textbf{Componente conexo}: grupo de aeroportos que se alcançam
+\end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.92, transform shape]
+  \node[hub] (bsb) at (0,0) {BSB};
+  \node[hub] (gru) at (2.1,-1.1) {GRU};
+  \node[aero] (pmw) at (-0.2,1.8) {PMW};
+  \node[aero] (bvb) at (-2.2,1.6) {BVB};
+  \node[aero] (mao) at (-2.4,0) {MAO};
+  \node[aero] (mcp) at (1.8,1.6) {MCP};
+  \node[aero] (bel) at (3.1,0.6) {BEL};
+  \node[aero] (gyn) at (-1.0,-1.6) {GYN};
+  \foreach \a/\b in {bsb/gru,bsb/pmw,bsb/bvb,bsb/mao,bsb/mcp,bsb/bel,bsb/gyn,
+                     gru/pmw,gru/bvb,gru/mcp,gru/mao,gru/bel,
+                     mao/bvb,mcp/bel,pmw/gyn,mao/bel}
+    \draw[rota] (\a) -- (\b);
+  \node[font=\scriptsize, text=cinza, align=center] at (0.4,-2.7)
+    {exemplo com voos reais de out/2026: \\ BVB = Boa Vista, PMW = Palmas,
+     MCP = Macapá};
+\end{tikzpicture}
+\end{column}
+\end{columns}
+
+\nota{José Lucas}{
+\begin{itemize}
+\item Apontar Boa Vista: grau 4 no grafo real (Manaus, Brasília, Guarulhos,
+      Viracopos).
+\item Palmas até Boa Vista: 2 voos, passando por Brasília.
+\end{itemize}}{
+\begin{itemize}
+\item Grafo não dirigido: 95\% das rotas têm ida e volta.
+\end{itemize}}{
+\begin{itemize}
+\item ``Com o grafo pronto, usamos duas buscas.''
+\end{itemize}}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}{DFS e BFS: as duas ferramentas}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\textbf{DFS: contar componentes}\par
+\vspace{0.15cm}
+{\small Cada nova busca iniciada em um vértice não visitado encontra
+\textbf{um} componente.}
+
+\vspace{0.2cm}
+\centering
+\begin{tikzpicture}[scale=0.85, transform shape]
+  \node[aero, draw=cinza!60, text=cinza!60, densely dashed] (h) at (0,0) {hub};
+  \node[aero, fill=rNorte!25] (a) at (-1.6,0.9) {A};
+  \node[aero, fill=rNorte!25] (b) at (-2.2,-0.3) {B};
+  \node[aero, fill=rNordeste!30] (c) at (1.6,0.9) {C};
+  \node[aero, fill=rNordeste!30] (d) at (2.2,-0.3) {D};
+  \node[aero, fill=rCO!30] (e) at (0,-1.5) {E};
+  \draw[rota] (a) -- (b); \draw[rota] (c) -- (d);
+  \foreach \x in {a,b,c,d,e} \draw[rota, densely dashed, cinza!40] (h) -- (\x);
+  \node[font=\scriptsize, text=cinza] at (0,-2.3) {sem o hub: 3 componentes};
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.48\textwidth}
+\textbf{BFS: menor número de voos}\par
+\vspace{0.15cm}
+{\small A busca avança em camadas: a camada em que o aeroporto é alcançado é
+a distância.}
+
+\vspace{0.2cm}
+\centering
+\begin{tikzpicture}[scale=0.85, transform shape]
+  \node[aero, fill=amarelo!60] (p) at (0,0) {PMW};
+  \node[aero, fill=azul!20] (b1) at (1.7,0.8) {BSB};
+  \node[aero, fill=azul!20] (b2) at (1.7,-0.8) {GRU};
+  \node[aero, fill=azul!45] (c1) at (3.4,0.8) {BVB};
+  \node[aero, fill=azul!45] (c2) at (3.4,-0.8) {MAO};
+  \draw[rota] (p) -- (b1); \draw[rota] (p) -- (b2);
+  \draw[rota] (b1) -- (c1); \draw[rota] (b2) -- (c2); \draw[rota] (b1) -- (c2);
+  \node[font=\scriptsize] at (0,-1.6) {0};
+  \node[font=\scriptsize] at (1.7,-1.6) {1 voo};
+  \node[font=\scriptsize] at (3.4,-1.6) {2 voos};
+\end{tikzpicture}
+\end{column}
+\end{columns}
+
+\vspace{0.3cm}
+\centering
+\small Ambas em $O(|V|+|E|)$ com listas de adjacência\citefull{cormen2009}
+
+\nota{José Lucas}{
+\begin{itemize}
+\item Esquerda: tirando o hub, a DFS é reiniciada 3 vezes, então há 3
+      componentes.
+\item Direita: a BFS a partir de Palmas encontra Boa Vista na camada 2.
+\end{itemize}}{
+\begin{itemize}
+\item As duas buscas foram implementadas por nós, sem biblioteca de grafos.
+\end{itemize}}{
+\begin{itemize}
+\item Passar a palavra ao Ranor: ``Agora, os dados.''
+\end{itemize}}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Metodologia}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}{Dados: do registro de voos ao grafo}
+\centering
+\begin{tikzpicture}[node distance=0.38cm]
+  \node[passo] (s1) {\textbf{87.130}\\ voos programados \\ VRA/ANAC, out/2026};
+  \node[passo, right=of s1] (s2) {\textbf{84.465}\\ realizados};
+  \node[passo, right=of s2] (s3) {\textbf{70.028}\\ domésticos \\ (sem internacionais)};
+  \node[passo, right=of s3] (s4) {rota: \textbf{$\geq$ 4 voos} \\ no mês \\ ($\approx$ semanal)};
+  \node[passo, right=of s4, fill=azul, text=white] (s5)
+       {\textbf{144} aeroportos \\ \textbf{441} rotas};
+  \foreach \a/\b in {s1/s2,s2/s3,s3/s4,s4/s5} \draw[seta] (\a) -- (\b);
+\end{tikzpicture}
+
+\vspace{0.6cm}
+\begin{columns}[T]
+\begin{column}{0.45\textwidth}
+\begin{block}{Grafo não dirigido}
+420 das 441 rotas (\textbf{95\%}) têm voos nos dois sentidos.
+\end{block}
+\end{column}
+\begin{column}{0.45\textwidth}
+\begin{block}{Implementação}
+Python, DFS e BFS próprias, validadas contra a NetworkX em 30 grafos
+aleatórios.
+\end{block}
+\end{column}
+\end{columns}
+\citefull{anacvra}
+
+\nota{Ranor}{
+\begin{itemize}
+\item Base oficial da ANAC: um registro por voo.
+\item Ficamos só com voos realizados e domésticos.
+\item O limiar de 4 voos elimina desvios e voos avulsos.
+\end{itemize}}{
+\begin{itemize}
+\item 95\% de rotas com ida e volta justificam o grafo não dirigido.
+\end{itemize}}{
+\begin{itemize}
+\item ``Com esse grafo, fizemos dois experimentos.''
+\end{itemize}}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}{A malha de outubro de 2026}
+\begin{columns}[c]
+\begin{column}{0.52\textwidth}
+\centering
+\includegraphics[height=0.8\textheight]{figuras/s_mapa_malha.png}
+\end{column}
+\begin{column}{0.46\textwidth}
+\begin{itemize}
+\item Cada ponto é um aeroporto; o tamanho é o \textbf{grau}
+\item Rotas concentradas no eixo \textbf{SP--MG--DF}
+\item No Norte, \textbf{Manaus} e \textbf{Belém} funcionam como hubs
+      regionais
+\item 31\% dos aeroportos têm \textbf{uma única rota}
+\end{itemize}
+\end{column}
+\end{columns}
+
+\nota{Ranor}{
+\begin{itemize}
+\item Este é o grafo desenhado nas posições reais dos aeroportos.
+\item Mostrar Viracopos, Guarulhos e Congonhas juntos em SP, e Confins em
+      MG.
+\end{itemize}}{
+\begin{itemize}
+\item Os ``raios'' que saem de Manaus e Belém mostram como o Norte depende
+      de poucos pontos.
+\end{itemize}}{
+\begin{itemize}
+\item ``Como medimos a resiliência e a acessibilidade.''
+\end{itemize}}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}{Como medimos}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{block}{Resiliência (DFS)}
+\begin{itemize}
+\item Remover, um a um, o aeroporto de \textbf{maior grau} (até 10)
+\item Após cada remoção: nº de componentes e tamanho do maior
+\item Comparação: \textbf{falhas aleatórias} (média de 200 sorteios)
+\item Repetir o teste de 2013: sem Viracopos, Guarulhos e Brasília
+\end{itemize}
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{Acessibilidade (BFS)}
+\begin{itemize}
+\item Voos mínimos entre as \textbf{27 capitais}
+\item Cidades com 2 aeroportos (SP, RJ, BH) contam como um ponto: BFS com
+      várias origens
+\item Média por capital e por região
+\item Repetir sem os 5 maiores \emph{hubs}
+\end{itemize}
+\end{block}
+\end{column}
+\end{columns}
+
+\nota{Ranor}{
+\begin{itemize}
+\item Ataque: tira sempre o mais conectado. Falha: tira ao acaso.
+\item Essa comparação vem de Albert et al. (2000).
+\end{itemize}}{
+\begin{itemize}
+\item SP = Guarulhos + Congonhas; a distância até SP é a do aeroporto mais
+      próximo.
+\end{itemize}}{
+\begin{itemize}
+\item ``Primeiro, como é a malha hoje.''
+\end{itemize}}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Resultados}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}{Estrutura: um mundo pequeno com poucos hubs}
+\centering
+\includegraphics[width=0.86\textwidth]{figuras/s_estrutura.png}
+
+\vspace{0.1cm}
+\begin{columns}[T]
+\begin{column}{0.45\textwidth}\small
+\textbf{Poucos hubs}: 31\% dos aeroportos têm uma única rota; Viracopos tem
+67, Confins 61 e Guarulhos 60.
+\end{column}
+\begin{column}{0.45\textwidth}\small
+\textbf{Mundo pequeno}: 2,52 voos em média entre aeroportos; nunca mais de 4.
+\end{column}
+\end{columns}
+
+\nota{Ranor}{
+\begin{itemize}
+\item Esquerda: a curva cai em linha reta no gráfico log-log, sinal de cauda
+      longa, como em 2013.
+\item Direita: 92\% dos pares estão a 2 ou 3 voos.
+\end{itemize}}{
+\begin{itemize}
+\item A malha é compacta \textbf{porque} existem hubs.
+\end{itemize}}{
+\begin{itemize}
+\item ``Como isso se compara com 2013?''
+\end{itemize}}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}{2013 $\times$ 2026}
+\centering
+\small
+\begin{tabular}{lcc}
+\toprule
+ & \textbf{2013} & \textbf{2026} \\
+\midrule
+Aeroportos & 120 & 144 \\
+Conexões dirigidas & 726 & 861 \\
+Voos em média entre aeroportos & $\approx$ 3 & 2,52 \\
+Componentes sem Viracopos, Guarulhos e Brasília & 6 & \textbf{12} \\
+Três maiores \emph{hubs} & VCP, GRU, BSB\textsuperscript{*} & VCP, \textbf{CNF}, GRU \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.15cm}
+{\scriptsize \textsuperscript{*}Mais centrais segundo Couto et al. (2015); em 2026,
+ordenados por grau.}
+
+\vspace{0.5cm}
+\begin{block}{}
+\centering
+A malha está \textbf{maior} e \textbf{mais compacta}, mas o mesmo ataque de 2013
+agora a parte em \textbf{o dobro} de pedaços.
+\end{block}
+
+\nota{Ranor}{
+\begin{itemize}
+\item Cresceu: 24 aeroportos a mais.
+\item Ficou mais compacta: de 3 para 2,5 voos em média.
+\item Confins virou um dos três maiores hubs.
+\end{itemize}}{
+\begin{itemize}
+\item 6 para 12 componentes: é o resultado principal da primeira pergunta.
+\end{itemize}}{
+\begin{itemize}
+\item ``Vamos ver a remoção passo a passo.''
+\end{itemize}}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}{Resiliência: robusta a falhas, frágil a ataques}
+\centering
+\includegraphics[width=0.86\textwidth]{figuras/s_resiliencia.png}
+
+\vspace{0.1cm}
+\begin{columns}[T]
+\begin{column}{0.45\textwidth}\small
+\textbf{Ataque} a 10 hubs: 73 componentes; o maior fica com só
+\textbf{36\%} dos aeroportos.
+\end{column}
+\begin{column}{0.45\textwidth}\small
+\textbf{10 falhas aleatórias}: $\approx$ 5 componentes; o maior mantém
+\textbf{90\%}\citefull{albert2000}.
+\end{column}
+\end{columns}
+
+\nota{Ranor}{
+\begin{itemize}
+\item Só tirar Viracopos já gera 8 componentes.
+\item A linha verde quase não se mexe: perder aeroportos ao acaso pouco
+      importa.
+\end{itemize}}{
+\begin{itemize}
+\item É exatamente o comportamento previsto por Albert et al. para redes
+      com hubs.
+\item Recalcular o grau a cada passo deu a mesma ordem de remoção.
+\end{itemize}}{
+\begin{itemize}
+\item ``Mas quem são os aeroportos que ficam isolados?''
+\end{itemize}}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}{Quem fica isolado?}
+\begin{columns}[c]
+\begin{column}{0.5\textwidth}
+\centering
+\includegraphics[height=0.82\textheight]{figuras/s_mapa_sem_hubs.png}
+\end{column}
+\begin{column}{0.48\textwidth}
+\small
+\textbf{Sem Viracopos, Confins e Guarulhos: 28 componentes.} Em vermelho, os
+aeroportos que se desconectam (DFS):
+
+\vspace{0.15cm}
+\begin{itemize}
+\item interior de \textbf{Minas Gerais}: Pampulha, Uberaba, Ipatinga,
+      Gov.\ Valadares, Diamantina\ldots
+\item interior de \textbf{SP, MS e MT}: Araraquara, Marília, Dourados,
+      Corumbá, Sorriso\ldots
+\end{itemize}
+
+\vspace{0.2cm}
+No teste de 2013 (sem Viracopos, Guarulhos e Brasília): \textbf{12
+componentes}.
+
+\vspace{0.2cm}
+Cada \emph{hub} é a \textbf{única porta de entrada} de um grupo de cidades.
+\end{column}
+\end{columns}
+
+\nota{Ranor}{
+\begin{itemize}
+\item Os pontos vermelhos se concentram em volta dos hubs removidos.
+\item Confins concentra a aviação regional de Minas; Viracopos, a do
+      interior de SP e do Centro-Oeste.
+\end{itemize}}{
+\begin{itemize}
+\item Hoje a malha depende mais de poucos aeroportos do que em 2013.
+\end{itemize}}{
+\begin{itemize}
+\item Passar a palavra à Ester: ``E as capitais, principalmente as do
+      Norte?''
+\end{itemize}}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}{Acessibilidade das capitais}
+\centering
+\includegraphics[width=0.9\textwidth]{figuras/s_capitais.png}
+
+\vspace{0.1cm}
+\begin{columns}[T]
+\begin{column}{0.3\textwidth}\centering\small
+Todas se alcançam com \\ \textbf{no máximo 2 voos}
+\end{column}
+\begin{column}{0.3\textwidth}\centering\small
+\textbf{Norte}: 1,77 voos e \\ \textbf{6} capitais com voo direto
+\end{column}
+\begin{column}{0.3\textwidth}\centering\small
+\textbf{Sudeste}: 1,27 voos e \\ \textbf{19} capitais com voo direto
+\end{column}
+\end{columns}
+
+\nota{Ester}{
+\begin{itemize}
+\item São Paulo e Brasília têm voo direto para todas as 26 outras capitais.
+\item Boa Vista e Macapá, só para 3; Palmas, para 4.
+\end{itemize}}{
+\begin{itemize}
+\item O Norte tem a maior média do país, mas a diferença ainda é pequena
+      com a malha completa.
+\end{itemize}}{
+\begin{itemize}
+\item ``A diferença aparece quando os hubs caem.''
+\end{itemize}}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}{Voos diretos das capitais do Norte}
+\centering
+\vspace{-0.2cm}
+\includegraphics[height=0.66\textheight]{figuras/s_mapa_norte.png}
+
+{\footnotesize Capitais do Norte em amarelo; em azul, seus voos diretos para outras
+capitais (BFS, distância 1). À direita, sem Viracopos, Confins, Guarulhos,
+Congonhas e Brasília ($\times$).}
+
+\nota{Ester}{
+\begin{itemize}
+\item Esquerda: quase todas as linhas descem para Brasília e São Paulo.
+\item Direita: sobram as ligações com Manaus, Belém e o Nordeste; Palmas
+      fica com voo direto para uma única capital, Goiânia.
+\end{itemize}}{
+\begin{itemize}
+\item A dependência do Norte em relação aos hubs do Centro-Sul fica
+      visível no mapa.
+\end{itemize}}{
+\begin{itemize}
+\item ``Quantos voos passam a ser necessários?''
+\end{itemize}}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}{O Norte sem os hubs}
+\centering
+\includegraphics[width=0.84\textwidth]{figuras/s_norte_matriz.png}
+
+{\scriptsize Voos mínimos das capitais do Norte (linhas) para as 27 capitais
+(colunas). Removidos: Viracopos, Confins, Guarulhos, Congonhas e Brasília.
+\, --- = capital sem aeroporto restante \, $\times$ = inalcançável}
+
+\nota{Ester}{
+\begin{itemize}
+\item Em cima, quase tudo é 1 ou 2.
+\item Embaixo, aparecem 3 e 4: de Palmas a Boa Vista passam a ser 4 voos.
+\end{itemize}}{
+\begin{itemize}
+\item BH fica inalcançável porque Pampulha só voava para Confins e
+      Viracopos.
+\end{itemize}}{
+\begin{itemize}
+\item ``Comparando com as outras regiões\ldots''
+\end{itemize}}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}{O Norte é a região que mais perde}
+\begin{columns}[c]
+\begin{column}{0.6\textwidth}
+\includegraphics[width=\textwidth]{figuras/s_norte_ataque.png}
+\end{column}
+\begin{column}{0.38\textwidth}\small
+\begin{itemize}
+\item Norte: de \textbf{1,77} para \textbf{2,35} voos (+33\%); Nordeste:
+      +15\%
+\item As \textbf{4 capitais menos acessíveis} passam a ser todas do Norte:
+      Palmas, Macapá, Boa Vista e Rio Branco
+\item Tirar \textbf{Viracopos}, o aeroporto de maior grau, \textbf{não muda}
+      nenhuma distância entre capitais
+\end{itemize}
+\end{column}
+\end{columns}
+
+\nota{Ester}{
+\begin{itemize}
+\item A linha azul grossa (Norte) é a que mais sobe no final, quando sai
+      Brasília.
+\item Viracopos liga sobretudo cidades do interior, não capitais.
+\end{itemize}}{
+\begin{itemize}
+\item Ter muitas ligações (grau alto) não é o mesmo que ser importante
+      para as capitais.
+\end{itemize}}{
+\begin{itemize}
+\item ``Para fechar\ldots''
+\end{itemize}}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Conclusões}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}{Conclusões}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{block}{Resiliência}
+\begin{itemize}
+\item Malha maior e mais compacta: \textbf{2,52 voos} em média
+\item Mais dependente dos hubs: \textbf{12 componentes} no teste de 2013
+      (eram 6)
+\item Robusta a falhas aleatórias, frágil a ataques
+\end{itemize}
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{Acessibilidade}
+\begin{itemize}
+\item Capitais a no máximo 2 voos, mas o Norte tem \textbf{menos ligações
+      diretas}
+\item Sem os hubs, o Norte é a região \textbf{mais prejudicada}
+\item Grau alto $\neq$ importância para as capitais
+\end{itemize}
+\end{block}
+\end{column}
+\end{columns}
+
+\vspace{0.3cm}
+\textbf{Trabalhos futuros:} pesos nas arestas (frequência, assentos,
+distância), vários meses e centralidade de intermediação.
+
+\nota{Ester}{
+\begin{itemize}
+\item Responder as duas perguntas do início, uma de cada lado.
+\end{itemize}}{
+\begin{itemize}
+\item Mensagem final: a malha conecta bem o país, mas depende de poucos
+      hubs, e o Norte é quem mais sente quando eles faltam.
+\end{itemize}}{
+\begin{itemize}
+\item Agradecer e abrir para perguntas.
+\end{itemize}}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\appendix
+\backupbegin
+
+\begin{frame}[plain]
+  \begin{center}
+    \Huge \color{azul}{Obrigado!}
+
+    \vspace{0.4cm}
+    \large \color{black}{Perguntas?}
+  \end{center}
+\end{frame}
+
+\section{Extras}
+
+\begin{frame}{Extra: as conclusões dependem das escolhas de modelagem?}
+\centering
+\footnotesize
+\begin{tabular}{lcccccc}
+\toprule
+Cenário & Rotas & Voos médios & Comp. ($k=3$) & Comp. ($k=5$) & Norte & Sudeste \\
+\midrule
+$\geq 4$ voos, todos os tipos & 441 & 2,52 & 28 & 37 & 1,77 & 1,27 \\
+$\geq 4$ voos, sem cargueiros & 433 & 2,53 & 28 & 37 & 1,78 & 1,27 \\
+$\geq 1$ voo, todos os tipos  & 534 & 2,45 & 22 & 29 & 1,71 & 1,16 \\
+$\geq 1$ voo, sem cargueiros  & 525 & 2,46 & 22 & 29 & 1,72 & 1,18 \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.4cm}
+\normalsize
+Em todos os cenários: malha conexa, os mesmos hubs e o Norte com a maior
+média de voos entre capitais.
+\end{frame}
+
+\begin{frame}{Extra: limitações}
+\begin{itemize}
+\item Um único mês de dados (outubro de 2026)
+\item Arestas sem peso: não consideram frequência, assentos, distância nem
+      tempo de conexão
+\item Grafo não dirigido: 5\% das rotas têm voo em um só sentido
+\item Comparação com 2013 aproximada: Couto et al. usaram grafo dirigido e
+      centralidade, não grau
+\end{itemize}
+\end{frame}
+
+\begin{frame}[allowframebreaks]{Referências}
+\nocite{*}
+\printbibliography[heading=none]
+\end{frame}
+
+\backupend
+\end{document}

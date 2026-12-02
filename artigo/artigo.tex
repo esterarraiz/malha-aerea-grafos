@@ -1,0 +1,487 @@
+\documentclass[12pt]{article}
+
+\usepackage{sbc-template}
+\usepackage{graphicx,url}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{amsmath}
+\usepackage{booktabs}
+
+\sloppy
+
+\title{Resiliência e Acessibilidade da Malha Aérea Brasileira:\\
+uma Revisita, com Dados de 2026, à Análise de 2013}
+
+\author{José Lucas Carvalho Silva\textsuperscript{1},
+  Ranor Victor Dos Santos Araujo\textsuperscript{1},
+  Ester Arraiz De Matos\textsuperscript{1}}
+
+\address{\textsuperscript{1}Curso de Ciência da Computação --
+  Universidade Federal do Tocantins (UFT)\\
+  Palmas -- TO -- Brasil}
+
+\email{\{lucas.jose1,ranor.victor,ester.arraiz\}@mail.uft.edu.br}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Air transportation networks can be modeled as graphs, in which airports are
+vertices and direct routes are edges. Building on a previous analysis of the
+Brazilian air network based on 2013 data, this work presents a reduced and
+updated study, using regular flights of October 2026, on how resilient the
+network is to the removal of its main hubs, evaluated with depth-first search
+(DFS), and how accessible the North region capitals are, measured as the
+minimum number of flights between capitals with breadth-first search (BFS).
+Removing the three hubs identified in 2013 now splits the network into 12
+components (6 in 2013), and North capitals are the least accessible,
+especially when hubs are removed.
+\end{abstract}
+
+\begin{resumo}
+Redes de transporte aéreo podem ser modeladas como grafos, em que aeroportos
+são vértices e rotas diretas são arestas. Partindo de uma análise anterior da
+malha aérea brasileira, baseada em dados de 2013, este trabalho apresenta um
+estudo reduzido e atualizado, com os voos regulares de outubro de 2026, sobre
+quão resiliente é a malha à remoção de seus principais \emph{hubs}, avaliada
+com busca em profundidade (DFS), e quão acessíveis são as capitais da região
+Norte, medida pelo número mínimo de voos entre capitais com busca em largura
+(BFS). A remoção dos três \emph{hubs} apontados em 2013 agora fragmenta a malha
+em 12 componentes (6 em 2013), e as capitais do Norte são as menos acessíveis,
+sobretudo quando os \emph{hubs} são removidos.
+\end{resumo}
+
+% =====================================================================
+\section{Introdução}
+
+O transporte aéreo tem papel central na integração de um país de dimensões
+continentais como o Brasil, onde as grandes distâncias tornam o avião, em
+muitos casos, o principal meio de deslocamento de longa distância. Entre 2003
+e 2012, o número de passageiros transportados no país passou de cerca de 37
+milhões para 107 milhões \cite{couto2015}, e o crescimento continuou: em 2025,
+o mercado doméstico transportou 101,2 milhões de passageiros, superando pela
+primeira vez a marca de 100 milhões \cite{anacdemanda}. Esses números
+evidenciam a importância de compreender como a malha aérea nacional está
+estruturada.
+
+Uma forma natural de estudar essa estrutura é modelar a malha como um grafo
+$G=(V,E)$, no qual cada aeroporto é um vértice e existe uma aresta entre dois
+aeroportos quando há voo direto entre eles. Essa modelagem permite aplicar
+conceitos clássicos da Teoria dos Grafos, como grau, caminho mínimo e
+componentes conexos, além de resultados da área de redes complexas. Redes
+reais frequentemente apresentam o efeito mundo pequeno, em que poucos passos
+separam quaisquer dois vértices \cite{watts1998}, e distribuição de grau em
+lei de potência, com poucos vértices muito conectados (\emph{hubs}) e muitos
+vértices com poucas conexões \cite{barabasi1999}. Redes com essa
+característica tendem a ser robustas a falhas aleatórias, mas vulneráveis à
+remoção direcionada de seus \emph{hubs} \cite{albert2000}. No transporte
+aéreo, essas propriedades já foram observadas na rede mundial
+\cite{guimera2005}.
+
+No contexto brasileiro, \cite{couto2015} analisaram a malha aérea nacional
+com dados de outubro de 2013, modelando-a como um grafo dirigido com 120
+aeroportos e 726 conexões. Os autores mostraram que a rede é conexa,
+apresenta efeito mundo pequeno, com cerca de três voos ligando, em média,
+qualquer par de cidades, e possui distribuição de grau em lei de potência.
+Mostraram ainda que a remoção dos três aeroportos mais centrais (Viracopos,
+Guarulhos e Brasília) fragmenta a rede em seis componentes conexos.
+
+Desde então, a aviação brasileira passou por mudanças relevantes, como fusões,
+saída de companhias aéreas do mercado e reorganização de rotas, de modo que
+não se sabia se essas conclusões continuavam válidas para a malha atual. Além
+disso, análises agregadas da rede nacional podem esconder diferenças regionais
+importantes, em especial na região Norte, onde as grandes distâncias tornam o
+transporte aéreo especialmente relevante.
+
+Diante disso, este trabalho apresenta um estudo reduzido e atualizado da malha
+aérea brasileira, inspirado em \cite{couto2015}, com dois objetivos:
+(i)~avaliar a resiliência da malha atual, removendo sucessivamente os
+aeroportos de maior grau e contando os componentes conexos resultantes por
+meio da busca em profundidade (DFS); e (ii)~avaliar a acessibilidade das
+capitais da região Norte, medindo, por meio da busca em largura (BFS), o
+número mínimo de voos necessários para alcançar as demais capitais do país e
+comparando os resultados com os de outras regiões, inclusive após a remoção
+dos principais \emph{hubs}. Como referência, a remoção direcionada é comparada
+com a remoção aleatória de aeroportos. Ambos os algoritmos são clássicos e
+executam em tempo linear no tamanho do grafo, $O(|V|+|E|)$ \cite{cormen2009}.
+Por simplicidade, a malha é tratada como um grafo não dirigido, considerando
+que a maior parte das rotas possui voos de ida e de volta, o que foi
+confirmado nos dados: 95\% das rotas têm voos nos dois sentidos.
+
+Os resultados mostram que a malha de outubro de 2026 continua conexa e ficou
+mais compacta, com 2,52 voos em média entre aeroportos, mas também mais
+dependente de poucos \emph{hubs}: a remoção dos mesmos três aeroportos usados
+por \cite{couto2015} produz agora 12 componentes, o dobro de 2013. As capitais
+do Norte são as que têm menos ligações diretas e as mais prejudicadas quando
+os \emph{hubs} são removidos.
+
+O restante do artigo está organizado da seguinte forma. A Seção~2 apresenta
+os conceitos de grafos utilizados. A Seção~3 descreve os dados e a
+metodologia. A Seção~4 apresenta e discute os resultados, e a Seção~5 traz as
+conclusões.
+
+% =====================================================================
+\section{Conceitos Fundamentais}
+
+Um grafo não dirigido $G=(V,E)$ é formado por um conjunto de vértices $V$ e
+um conjunto de arestas $E$, em que cada aresta é um par não ordenado
+$\{u,v\}$ de vértices. O \textbf{grau} $d(v)$ de um vértice é o número de
+arestas incidentes a ele; na malha aérea, é o número de aeroportos com os
+quais $v$ tem voo direto. Um \textbf{caminho} entre $u$ e $v$ é uma sequência
+de vértices consecutivamente adjacentes que começa em $u$ e termina em $v$, e a
+\textbf{distância} $d(u,v)$ é o número de arestas do menor caminho entre eles,
+isto é, o número mínimo de voos para ir de um aeroporto ao outro. O maior
+valor de $d(u,v)$ entre todos os pares é o \textbf{diâmetro} do grafo.
+
+Um grafo é \textbf{conexo} quando existe caminho entre todo par de vértices.
+Caso contrário, ele se divide em \textbf{componentes conexos}, subgrafos
+conexos maximais. Neste trabalho, a resiliência da malha é medida pelo número
+de componentes e pelo tamanho do maior deles após a remoção de vértices
+\cite{albert2000}.
+
+A \textbf{busca em profundidade} (DFS) explora o grafo a partir de um vértice,
+avançando sempre que possível para um vizinho ainda não visitado e
+retrocedendo quando não há mais vizinhos novos. Cada execução a partir de um
+vértice não visitado alcança exatamente um componente conexo, de modo que
+contar quantas vezes a busca é reiniciada fornece o número de componentes. A
+\textbf{busca em largura} (BFS) explora o grafo em camadas, usando uma fila:
+primeiro os vizinhos da origem, depois os vizinhos destes, e assim por diante.
+Em grafos sem pesos, a camada em que um vértice é descoberto é exatamente a
+sua distância à origem. As duas buscas executam em $O(|V|+|E|)$ quando o grafo
+é representado por listas de adjacência \cite{cormen2009}.
+
+Quando o grafo se torna desconexo, a distância entre vértices de componentes
+diferentes é infinita, e a média das distâncias deixa de ser definida. Para
+comparar situações com e sem fragmentação, também utilizamos a
+\textbf{eficiência} \cite{latora2001}, definida, para um conjunto de vértices
+$S$, como a média de $1/d(u,v)$ sobre os pares $u \neq v$ de $S$, em que pares
+inalcançáveis contribuem com zero. A eficiência vale 1 quando todos os pares
+têm ligação direta e diminui à medida que os caminhos ficam mais longos ou
+deixam de existir.
+
+% =====================================================================
+\section{Metodologia}
+
+\subsection{Dados}
+
+Foram utilizados os dados do Voo Regular Ativo (VRA), publicados pela Agência
+Nacional de Aviação Civil \cite{anac2026}, referentes a outubro de 2026, mesmo
+mês do ano analisado por \cite{couto2015}. O arquivo contém um registro por voo
+programado, com a empresa, os aeródromos de origem e de destino (código ICAO),
+os horários e a situação do voo. Dos 87.130 registros, foram mantidos os 84.465
+com situação \emph{realizado}. Destes, 14.437 voos internacionais foram
+descartados, mantendo-se apenas os 70.028 voos em que origem e destino são
+aeródromos brasileiros.
+
+\subsection{Modelagem}
+
+Cada aeroporto é um vértice, e existe uma aresta $\{u,v\}$ quando houve pelo
+menos quatro voos realizados entre $u$ e $v$ no mês, somando os dois sentidos.
+O limiar de quatro voos, equivalente a uma frequência aproximadamente semanal,
+evita que desvios e voos esporádicos sejam tratados como rotas regulares, e
+descartou 93 pares de aeroportos. O grafo resultante tem 144 vértices e 441
+arestas (861 pares dirigidos, para comparação com as 726 conexões de
+\cite{couto2015}). Das 441 rotas, 420 (95\%) têm voos nos dois sentidos, o que
+justifica o uso de um grafo não dirigido. Na Seção~4.4, mostramos que as conclusões se mantêm quando
+o limiar é reduzido para um voo ou quando os voos cargueiros são excluídos.
+
+O grafo foi representado por listas de adjacência, e as buscas DFS e BFS foram
+implementadas pelos autores em Python, sem bibliotecas de grafos. Para validar
+a implementação, os resultados foram comparados com os da biblioteca NetworkX
+em 30 grafos aleatórios, com resultados idênticos.
+
+\subsection{Resiliência}
+
+Para avaliar a resiliência, os aeroportos foram removidos um a um, em ordem
+decrescente de grau, até $k=10$ remoções. Após cada remoção, a DFS foi
+executada para contar os componentes conexos e medir a fração dos aeroportos
+originais que permanecem no maior componente. Foram comparadas duas
+estratégias de ataque: (i)~\emph{estática}, em que o ranking de grau é
+calculado uma única vez, no grafo original, como em \cite{albert2000}; e
+(ii)~\emph{adaptativa}, em que o grau é recalculado após cada remoção. Como
+referência de falhas aleatórias, o mesmo procedimento foi repetido removendo
+aeroportos escolhidos ao acaso, com a média de 200 execuções. Também foi
+reproduzido o experimento de \cite{couto2015}, removendo simultaneamente
+Viracopos, Guarulhos e Brasília.
+
+\subsection{Acessibilidade}
+
+A acessibilidade foi medida entre as 27 capitais. Capitais servidas por mais de
+um aeroporto (São Paulo: Guarulhos e Congonhas; Rio de Janeiro: Galeão e Santos
+Dumont; Belo Horizonte: Confins e Pampulha) foram tratadas como um único ponto:
+a BFS parte de todos os aeroportos da cidade ao mesmo tempo (BFS com múltiplas
+fontes), e a distância até uma cidade é a do seu aeroporto mais próximo. Para
+cada capital foram calculados o número médio de voos até as outras 26
+capitais, o número máximo e o número de capitais alcançadas por voo direto. Os
+valores foram agregados por região. Por fim, a análise foi repetida após a
+remoção cumulativa dos cinco aeroportos de maior grau, usando a eficiência
+para lidar com eventuais pares inalcançáveis.
+
+% =====================================================================
+\section{Resultados e Discussão}
+
+\subsection{Estrutura da malha}
+
+A Tabela~\ref{tab:estrutura} compara a malha atual com a de 2013. A rede
+cresceu de 120 para 144 aeroportos e continua conexa. A distância média caiu
+de cerca de três para 2,52 voos, e o diâmetro é 4: nenhum par de aeroportos
+brasileiros precisa de mais de quatro voos. Como mostra a
+Figura~\ref{fig:estrutura}(b), 96\% dos pares estão a no máximo três voos,
+o que confirma o efeito mundo pequeno.
+
+\begin{table}[ht]
+\centering
+\caption{Comparação entre a malha de 2013 e a de 2026}
+\label{tab:estrutura}
+\begin{tabular}{lcc}
+\toprule
+Métrica & 2013 \cite{couto2015} & 2026 \\
+\midrule
+Aeroportos & 120 & 144 \\
+Conexões dirigidas & 726 & 861 \\
+Rotas não dirigidas & -- & 441 \\
+Distância média (voos) & $\approx 3$ & 2,52 \\
+Diâmetro & -- & 4 \\
+Componentes sem VCP, GRU e BSB$^{*}$ & 6 & 12 \\
+\bottomrule
+\end{tabular}
+\par\vspace{3pt}{\footnotesize $^{*}$Viracopos, Guarulhos e Brasília.}
+\end{table}
+
+A distribuição de grau é muito desigual (Figura~\ref{fig:estrutura}(a)): 45
+aeroportos (31\%) têm grau 1, a mediana é 2, e os cinco aeroportos de maior
+grau concentram 31\% das extremidades de arestas. Os maiores graus são
+Viracopos (67), Confins (61), Guarulhos (60), Congonhas (43) e Brasília (39).
+Em 2013, Viracopos, Guarulhos e Brasília foram apontados como os aeroportos
+mais centrais \cite{couto2015}. Na malha atual, pelo critério de grau,
+Viracopos e Guarulhos continuam entre os três primeiros, mas Confins aparece em
+segundo lugar e Brasília, em quinto.
+
+\begin{figure}[ht]
+\centering
+\begin{minipage}{0.49\textwidth}\centering
+  \includegraphics[width=\textwidth]{figuras/01_distribuicao_graus.png}\\(a)
+\end{minipage}\hfill
+\begin{minipage}{0.49\textwidth}\centering
+  \includegraphics[width=\textwidth]{figuras/02_distancias.png}\\(b)
+\end{minipage}
+\caption{(a) Distribuição acumulada complementar do grau, em escala log-log.
+(b) Percentual de pares de aeroportos por número mínimo de voos}
+\label{fig:estrutura}
+\end{figure}
+
+\subsection{Resiliência}
+
+A Figura~\ref{fig:resiliencia} mostra a evolução da malha à medida que os
+aeroportos são removidos. As estratégias estática e adaptativa removeram os
+aeroportos na mesma ordem (Viracopos, Confins, Guarulhos, Congonhas, Brasília,
+Recife, Galeão, Manaus, Salvador e Belém) e, por isso, produziram curvas
+idênticas. A remoção de Viracopos já divide a malha em 8 componentes. Com três
+remoções são 28 componentes, e o maior deles reúne 78\% dos aeroportos. Com
+dez remoções, a malha se divide em 73 componentes, 62 aeroportos ficam
+isolados e o maior componente reúne apenas 36\% dos aeroportos originais. Na
+remoção aleatória, por outro lado, dez remoções produzem em média 4,7
+componentes, e o maior componente mantém 90\% dos aeroportos. Esse contraste é
+o comportamento previsto por \cite{albert2000} para redes com \emph{hubs}:
+robustez a falhas aleatórias e fragilidade a ataques direcionados.
+
+\begin{figure}[ht]
+\centering
+\begin{minipage}{0.49\textwidth}\centering
+  \includegraphics[width=\textwidth]{figuras/03_resiliencia_componentes.png}\\(a)
+\end{minipage}\hfill
+\begin{minipage}{0.49\textwidth}\centering
+  \includegraphics[width=\textwidth]{figuras/04_resiliencia_maior_componente.png}\\(b)
+\end{minipage}
+\caption{(a) Número de componentes conexos e (b) fração dos aeroportos no
+maior componente, em função do número de aeroportos removidos}
+\label{fig:resiliencia}
+\end{figure}
+
+A remoção de Viracopos, Guarulhos e Brasília, os mesmos aeroportos usados por
+\cite{couto2015}, gera agora 12 componentes, o dobro do observado em 2013. O
+maior componente mantém 129 dos 141 aeroportos restantes. Os outros 12 formam um par
+(Franca e SNBA) e dez aeroportos isolados, quase todos cidades do interior de
+São Paulo, Mato Grosso, Mato Grosso do Sul e Rio Grande do Sul (como
+Araraquara, Marília, Dourados, Corumbá, Rondonópolis e Sorriso). Quando se
+removem os três maiores \emph{hubs} atuais (Viracopos, Confins e Guarulhos),
+surgem 28 componentes, e entram na lista diversos aeroportos de Minas Gerais,
+como Pampulha, Uberaba, Ipatinga, Governador Valadares e Teófilo Otoni. Ou
+seja, cada \emph{hub} funciona como a única porta de entrada de um conjunto
+de cidades regionais, e a malha atual é mais dependente desses poucos
+aeroportos do que a de 2013.
+
+\subsection{Acessibilidade das capitais}
+
+A Tabela~\ref{tab:regioes} resume a acessibilidade por região. Nenhuma capital
+precisa de mais de dois voos para chegar a outra, mas há diferença na
+quantidade de ligações diretas. São Paulo e Brasília têm voo direto para
+todas as outras 26 capitais, e Belo Horizonte para 24. No outro extremo estão
+Boa Vista e Macapá, com voo direto para apenas três capitais, e Palmas, com
+quatro. O Norte tem a maior média de voos (1,77) e o menor número médio de
+ligações diretas (6,0), contra 1,27 voos e 19 ligações diretas no Sudeste.
+
+\begin{table}[ht]
+\centering
+\caption{Acessibilidade das capitais por região (malha completa)}
+\label{tab:regioes}
+\begin{tabular}{lccccc}
+\toprule
+Região & Capitais & Média de voos & Máx. & Diretas (média) & Eficiência \\
+\midrule
+Norte        & 7 & 1,77 & 2 & 6,0  & 0,62 \\
+Nordeste     & 9 & 1,62 & 2 & 9,9  & 0,69 \\
+Centro-Oeste & 4 & 1,56 & 2 & 11,5 & 0,72 \\
+Sudeste      & 4 & 1,27 & 2 & 19,0 & 0,87 \\
+Sul          & 3 & 1,73 & 2 & 7,0  & 0,63 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A Figura~\ref{fig:capitais} detalha esses valores por capital. Manaus (11
+capitais com voo direto) e Belém (9) concentram as ligações da região, e as
+demais capitais do Norte dependem delas ou dos \emph{hubs} do Centro-Sul: as
+três ligações diretas de Boa Vista são Manaus, Brasília e São Paulo, e as de
+Macapá são Belém, Brasília e São Paulo.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.72\textwidth]{figuras/06_acessibilidade_capitais.png}
+\caption{Número médio de voos de cada capital até as outras 26 e número de
+capitais alcançadas por voo direto}
+\label{fig:capitais}
+\end{figure}
+
+Essa dependência fica evidente quando os \emph{hubs} são removidos
+(Figura~\ref{fig:ataque}). A remoção de Viracopos, apesar de ser o aeroporto de
+maior grau, não altera nenhuma distância entre capitais, pois suas ligações
+são, em sua maioria, com cidades do interior. A partir da remoção de Confins,
+Belo Horizonte fica inalcançável, porque o aeroporto da Pampulha só tem voos
+para Confins e Viracopos. Esse caso explica a queda acentuada da eficiência
+no Sudeste. Após a remoção dos cinco maiores \emph{hubs}, a média de voos das
+capitais do Norte sobe de 1,77 para 2,35 (aumento de 33\%), contra 15\% no
+Nordeste. As quatro capitais menos acessíveis do país passam a ser todas do
+Norte: Palmas e Macapá (2,74 voos em média), Boa Vista (2,65) e Rio Branco
+(2,52). Ir de Palmas a Boa Vista passa a exigir quatro voos.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.78\textwidth]{figuras/07_acessibilidade_sob_ataque.png}
+\caption{Eficiência média entre capitais, por região, após a remoção
+cumulativa dos cinco aeroportos de maior grau}
+\label{fig:ataque}
+\end{figure}
+
+\subsection{Robustez das escolhas de modelagem}
+
+Para verificar se os resultados dependem do limiar de quatro voos ou da
+inclusão de voos cargueiros, a análise foi repetida em quatro cenários
+(Tabela~\ref{tab:robustez}). O número de rotas varia entre 433 e 534, mas as
+conclusões se mantêm: a malha é conexa, tem distância média próxima de 2,5
+voos, os mesmos aeroportos lideram o ranking de grau, e o Norte continua com a
+maior média de voos entre capitais em todos os cenários, ainda que próxima da
+do Sul.
+
+\begin{table}[ht]
+\centering
+\caption{Resultados com diferentes limiares de rota e tipos de voo}
+\label{tab:robustez}
+\small
+\begin{tabular}{lcccccc}
+\toprule
+Cenário & $|E|$ & Dist. & Comp. & Comp. & Norte & Sudeste \\
+ & & média & ($k=3$) & ($k=5$) & &  \\
+\midrule
+$\geq 4$ voos, todos os tipos      & 441 & 2,52 & 28 & 37 & 1,77 & 1,27 \\
+$\geq 4$ voos, sem cargueiros      & 433 & 2,53 & 28 & 37 & 1,78 & 1,27 \\
+$\geq 1$ voo, todos os tipos       & 534 & 2,45 & 22 & 29 & 1,71 & 1,16 \\
+$\geq 1$ voo, sem cargueiros       & 525 & 2,46 & 22 & 29 & 1,72 & 1,18 \\
+\bottomrule
+\end{tabular}
+\par\vspace{3pt}{\footnotesize As colunas Norte e Sudeste trazem a média de voos
+até as demais capitais.}
+\end{table}
+
+\subsection{Limitações}
+
+O estudo usa um único mês de dados e não considera horários, tempo de conexão,
+capacidade dos voos ou distância geográfica: dois voos curtos e dois voos
+longos têm o mesmo peso. O modelo não dirigido supõe que toda rota tenha voos
+nos dois sentidos, o que não vale para 5\% delas. Além disso, a comparação com \cite{couto2015} é aproximada, pois os
+autores usaram um grafo dirigido e uma seleção de dados que pode diferir da
+adotada aqui.
+
+% =====================================================================
+\section{Conclusões}
+
+Este trabalho atualizou parte da análise de \cite{couto2015} com os voos
+regulares de outubro de 2026, usando apenas buscas clássicas em grafos. A
+malha atual é maior, continua conexa e é ainda mais compacta: em média, 2,52
+voos separam dois aeroportos, e nunca mais de quatro. Essa eficiência depende
+de poucos \emph{hubs}. A remoção de Viracopos, Guarulhos e Brasília produz
+agora o dobro de componentes observado em 2013, e a remoção direcionada de
+dez aeroportos deixa apenas 36\% deles no maior componente, enquanto dez
+falhas aleatórias mantêm 90\%.
+
+Quanto à acessibilidade, todas as capitais se alcançam com no máximo dois
+voos, mas as do Norte têm o menor número de ligações diretas e são as mais
+afetadas pela perda dos \emph{hubs}. Sem os cinco maiores, as quatro capitais
+menos acessíveis do país são todas da região. Os resultados mostram também
+que o grau, sozinho, não mede a importância de um aeroporto para a ligação
+entre capitais: Viracopos, o de maior grau, não interfere nessas distâncias.
+
+Como trabalhos futuros, sugerem-se o uso de pesos nas arestas (frequência,
+assentos ou distância), a análise de vários meses para capturar a
+sazonalidade e o uso de medidas de centralidade, como a intermediação, para
+identificar os aeroportos mais críticos para a acessibilidade regional.
+
+% =====================================================================
+\begin{thebibliography}{9}
+
+\bibitem[Albert et al. 2000]{albert2000}
+Albert, R., Jeong, H., and Barabási, A.-L. (2000). Error and attack tolerance
+of complex networks. \emph{Nature}, 406:378--382.
+
+\bibitem[ANAC 2026a]{anacdemanda}
+ANAC -- Agência Nacional de Aviação Civil (2026). Relatório de demanda e oferta
+do transporte aéreo: dados consolidados de 2025.
+\url{https://www.gov.br/anac/pt-br}. Acesso em: dez. 2026.
+
+\bibitem[ANAC 2026b]{anac2026}
+ANAC -- Agência Nacional de Aviação Civil (2026). Voo Regular Ativo (VRA):
+outubro de 2026. Dados abertos.
+\url{https://www.gov.br/anac/pt-br/acesso-a-informacao/dados-abertos}.
+Acesso em: dez. 2026.
+
+\bibitem[Barabási and Albert 1999]{barabasi1999}
+Barabási, A.-L. and Albert, R. (1999). Emergence of scaling in random
+networks. \emph{Science}, 286(5439):509--512.
+
+\bibitem[Cormen et al. 2009]{cormen2009}
+Cormen, T. H., Leiserson, C. E., Rivest, R. L., and Stein, C. (2009).
+\emph{Introduction to Algorithms}. MIT Press, Cambridge, MA, 3 edition.
+
+\bibitem[Couto et al. 2015]{couto2015}
+Couto, G. S., Couto da Silva, A. P., Ruiz, L. B., and Benevenuto, F. (2015).
+Structural properties of the Brazilian air transportation network.
+\emph{Anais da Academia Brasileira de Ciências}, 87(3):1653--1674.
+
+\bibitem[Guimerà et al. 2005]{guimera2005}
+Guimerà, R., Mossa, S., Turtschi, A., and Amaral, L. A. N. (2005). The
+worldwide air transportation network: Anomalous centrality, community
+structure, and cities' global roles. \emph{Proceedings of the National Academy
+of Sciences}, 102(22):7794--7799.
+
+\bibitem[Latora and Marchiori 2001]{latora2001}
+Latora, V. and Marchiori, M. (2001). Efficient behavior of small-world
+networks. \emph{Physical Review Letters}, 87(19):198701.
+
+\bibitem[Watts and Strogatz 1998]{watts1998}
+Watts, D. J. and Strogatz, S. H. (1998). Collective dynamics of `small-world'
+networks. \emph{Nature}, 393:440--442.
+
+\end{thebibliography}
+
+\end{document}

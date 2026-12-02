@@ -1,0 +1,93 @@
+% sbc-template.sty -- reprodução do layout do modelo de artigos da SBC
+% (Sociedade Brasileira de Computação): A4, Times 12pt, margens laterais de
+% 3 cm, título 16pt em negrito, resumos recuados em itálico, seções
+% numeradas "1. Título". Se vocês tiverem o sbc-template.sty oficial (ex.:
+% Overleaf, "SBC Conferences Template"), basta substituir este arquivo:
+% o artigo.tex usa apenas os comandos do modelo oficial.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{sbc-template}[2026/12/02 Layout do modelo SBC]
+
+\RequirePackage{times}
+
+% ---------------------------------------------------------------- página
+\setlength{\paperwidth}{210mm}
+\setlength{\paperheight}{297mm}
+\setlength{\textwidth}{150mm}
+\setlength{\textheight}{235mm}
+\setlength{\oddsidemargin}{30mm}  \addtolength{\oddsidemargin}{-1in}
+\setlength{\evensidemargin}{\oddsidemargin}
+\setlength{\topmargin}{35mm}      \addtolength{\topmargin}{-1in}
+\setlength{\headheight}{0pt}
+\setlength{\headsep}{0pt}
+\setlength{\footskip}{12mm}
+\pagestyle{empty}
+
+% ---------------------------------------------------------------- parágrafos
+\setlength{\parindent}{1.27cm}
+\setlength{\parskip}{6pt}
+\renewcommand{\baselinestretch}{1}
+
+% ---------------------------------------------------------------- título
+\newcommand{\@address}{}
+\newcommand{\@email}{}
+\newcommand{\address}[1]{\gdef\@address{#1}}
+\newcommand{\email}[1]{\gdef\@email{#1}}
+\renewcommand{\maketitle}{%
+  \begin{center}
+    {\fontsize{16}{19}\selectfont\bfseries \@title \par}
+    \vspace{12pt}
+    {\fontsize{12}{14}\selectfont\bfseries \@author \par}
+    \vspace{12pt}
+    {\fontsize{12}{14}\selectfont \@address \par}
+    \vspace{6pt}
+    {\fontsize{10}{12}\selectfont\ttfamily \@email \par}
+  \end{center}
+  \vspace{6pt}%
+  \thispagestyle{empty}}
+
+% ---------------------------------------------------------------- resumos
+\renewenvironment{abstract}%
+  {\list{}{\leftmargin=0.8cm\rightmargin=0.8cm\listparindent=0pt
+           \itemindent=0pt\parsep=0pt}%
+   \item\relax\itshape\textbf{Abstract.} }%
+  {\endlist}
+\newenvironment{resumo}%
+  {\list{}{\leftmargin=0.8cm\rightmargin=0.8cm\listparindent=0pt
+           \itemindent=0pt\parsep=0pt}%
+   \item\relax\itshape\textbf{Resumo.} }%
+  {\endlist}
+
+% ---------------------------------------------------------------- seções
+\renewcommand{\thesection}{\arabic{section}.}
+\renewcommand{\thesubsection}{\arabic{section}.\arabic{subsection}.}
+\renewcommand{\thesubsubsection}{\thesubsection\arabic{subsubsection}.}
+\renewcommand{\section}{\@startsection{section}{1}{0pt}%
+  {12pt}{0.1pt}{\fontsize{13}{15}\selectfont\bfseries}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}%
+  {12pt}{0.1pt}{\fontsize{12}{14}\selectfont\bfseries}}
+\renewcommand{\subsubsection}{\@startsection{subsubsection}{3}{0pt}%
+  {12pt}{0.1pt}{\fontsize{12}{14}\selectfont\bfseries}}
+\def\@seccntformat#1{\csname the#1\endcsname\ }
+
+% ---------------------------------------------------------------- legendas
+\long\def\@makecaption#1#2{%
+  \vskip 6pt
+  \sbox\@tempboxa{\fontsize{10}{12}\selectfont\bfseries #1. #2}%
+  \ifdim \wd\@tempboxa >\hsize
+    {\fontsize{10}{12}\selectfont\bfseries #1. #2\par}%
+  \else
+    \hbox to\hsize{\hfil\box\@tempboxa\hfil}%
+  \fi
+  \vskip 6pt}
+
+% ---------------------------------------------------------------- referências
+% Itens sem rótulo, com recuo deslocado; citação no formato [Autor ano].
+\renewenvironment{thebibliography}[1]%
+  {\section*{\refname}%
+   \list{}{\leftmargin=0.5cm\itemindent=-0.5cm\labelwidth=0pt
+           \labelsep=0pt\itemsep=3pt\parsep=0pt\usecounter{enumiv}}%
+   \def\@biblabel##1{}%
+   \sloppy\clubpenalty4000\widowpenalty4000\sfcode`\.=1000\relax}%
+  {\endlist}
+\def\@lbibitem[#1]#2{\item[]\if@filesw
+  {\let\protect\noexpand\immediate\write\@auxout{\string\bibcite{#2}{#1}}}\fi\ignorespaces}

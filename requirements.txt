@@ -1,0 +1,5 @@
+pandas
+matplotlib
+# só para os testes:
+networkx
+pytest

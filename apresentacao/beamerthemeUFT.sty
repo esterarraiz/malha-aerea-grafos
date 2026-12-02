@@ -1,0 +1,249 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Beamer Theme — Universidade Federal do Tocantins (UFT)
+% Estilo acadêmico limpo (fundo branco) — STABLE
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{beamerthemeUFT}[2026/02/06 UFT clean white STABLE]
+
+% ----------------------------------------------------------
+% Pacotes Core
+% ----------------------------------------------------------
+\RequirePackage{graphicx}
+\RequirePackage[T1]{fontenc}
+\RequirePackage[utf8]{inputenc}
+\RequirePackage{tikz}
+\RequirePackage[table]{xcolor}
+\RequirePackage{pgfpages}
+\RequirePackage{ragged2e}
+
+% Outros Pacotes de Suporte
+\RequirePackage{multicol}
+\RequirePackage{hyperref}
+\RequirePackage{listings}
+\RequirePackage{smartdiagram}
+\RequirePackage{booktabs}
+\RequirePackage{multirow}
+\RequirePackage{amssymb}
+\RequirePackage{amsmath}
+\RequirePackage{subcaption}
+\RequirePackage{tabularx}
+\RequirePackage[ruled, linesnumbered]{algorithm2e}
+\RequirePackage{siunitx}
+\RequirePackage[portuguese]{datetime2}
+
+% ----------------------------------------------------------
+% Definição de Opções
+% ----------------------------------------------------------
+
+% Flags para Logos
+\newif\ifshowcser    \showcserfalse
+\newif\ifshowcc      \showccfalse
+\newif\ifshowlcomp   \showlcompfalse
+\newif\ifshowuab     \showuabfalse
+\newif\ifshowcaninde \showcanindefalse
+\newif\ifshowlabtec  \showlabtecfalse
+
+% Flags para Notas
+\newif\ifshownotes
+\shownotesfalse
+
+% Declaração das Opções
+\DeclareOption{cser}{\showcsertrue}
+\DeclareOption{ccomp}{\showcctrue}
+\DeclareOption{lcomp}{\showlcomptrue}
+\DeclareOption{uab}{\showuabtrue}
+\DeclareOption{caninde}{\showcanindetrue}
+\DeclareOption{labtec}{\showlabtectrue}
+\DeclareOption{notes}{\shownotestrue}
+\DeclareOption{nonotes}{\shownotesfalse}
+
+% Captura opções extras para evitar erro de "Unknown Option"
+\DeclareOption*{ \PassOptionsToPackage{\CurrentOption}{beamer} }
+
+\ExecuteOptions{nonotes}
+\ProcessOptions\relax
+
+% ----------------------------------------------------------
+% Definição de Cores e Notas
+% ----------------------------------------------------------
+\definecolor{azul}{RGB}{000,074,128}
+\definecolor{verde}{RGB}{000,133,119}
+\definecolor{amarelo}{RGB}{253,185,019}
+\definecolor{cinza}{RGB}{102,102,102}
+
+\ifshownotes
+    \setbeameroption{show notes on second screen=bottom}
+    \setbeamertemplate{note page}{
+        \vspace{0.2cm}
+        \noindent
+        \begin{minipage}{\textwidth}
+            {\footnotesize 
+              \textbf{\textcolor{azul}{NOTAS DE APRESENTAÇÃO}} \hfill 
+              \textcolor{cinza}{Slide \insertframenumber\ / \inserttotalframenumber}
+            }
+            \vspace{0.1cm}
+            {\color{amarelo}\hrule height 0.8pt}
+            \vspace{0.6cm}
+            \justifying
+            \setbeamercolor{local structure}{fg=azul}
+            \color{black!85}
+            \small \insertnote
+        \end{minipage}
+    }
+\else
+    \setbeameroption{hide notes}
+\fi
+
+% ----------------------------------------------------------
+% Bibliografia (BibLaTeX)
+% ----------------------------------------------------------
+\RequirePackage[
+  style=verbose,
+  backend=bibtex,
+  citestyle=authoryear,
+]{biblatex}
+
+\makeatletter
+\renewcommand{\@makefnmark}{} 
+\makeatother
+
+\newcommand{\citefullAuthorYear}[1]{\textcite{#1}\footfullcite{#1}}
+\newcommand{\citefull}[1]{\footfullcite{#1}}
+
+% ----------------------------------------------------------
+% Configuração Visual Global
+% ----------------------------------------------------------
+\setbeamercolor{normal text}{fg=black,bg=white}
+\setbeamercolor{structure}{fg=azul}
+\setbeamercolor{frametitle}{fg=azul,bg=white}
+\setbeamercolor{title}{fg=azul}
+\setbeamercolor{author}{fg=black}
+\setbeamercolor{institute}{fg=black}
+\setbeamercolor{date}{fg=black}
+\setbeamercolor{block title}{fg=azul,bg=white}
+\setbeamercolor{block body}{fg=black,bg=white}
+
+\setbeamerfont{title}{series=\bfseries,size=\Large}
+\setbeamerfont{frametitle}{series=\bfseries,size=\large}
+
+% Fonte formal
+\RequirePackage{libertine}
+\RequirePackage[libertine]{newtxmath}
+\usefonttheme{serif}
+
+% ----------------------------------------------------------
+% Gerenciamento de Logos
+% ----------------------------------------------------------
+\newcommand{\CSERLogoFile}{logos/logo-cser.pdf}
+\newcommand{\CCLogoFile}{logos/logo-cc.pdf}
+\newcommand{\UFTLogoFile}{logos/logo-uft.pdf}
+\newcommand{\LCOMPLogoFile}{logos/logo-lcomp.pdf}
+\newcommand{\UABLogoFile}{logos/logo-uab.pdf}
+\newcommand{\CanindeLogoFile}{logos/logo-caninde.pdf}
+\newcommand{\LABTECLogoFile}{logos/logo-labtec.pdf}
+
+% Comandos de renderização
+\newcommand{\renderLogo}[2]{\IfFileExists{#2}{\includegraphics[height=#1]{#2}}{}}
+
+\newcommand{\CSERLogoSmall}{\renderLogo{0.9cm}{\CSERLogoFile}}
+\newcommand{\CCLogoSmall}{\renderLogo{0.9cm}{\CCLogoFile}}
+\newcommand{\UFTLogoSmall}{\renderLogo{0.9cm}{\UFTLogoFile}}
+\newcommand{\LCOMPLogoSmall}{\renderLogo{0.9cm}{\LCOMPLogoFile}}
+\newcommand{\UABLogoSmall}{\renderLogo{0.9cm}{\UABLogoFile}}
+\newcommand{\CanindeLogoSmall}{\renderLogo{0.9cm}{\CanindeLogoFile}}
+\newcommand{\LABTECLogoSmall}{\renderLogo{0.9cm}{\LABTECLogoFile}}
+
+\newcommand{\CSERLogoLarge}{\renderLogo{1.75cm}{\CSERLogoFile}}
+\newcommand{\CCLogoLarge}{\renderLogo{1.75cm}{\CCLogoFile}}
+\newcommand{\UFTLogoLarge}{\renderLogo{1.75cm}{\UFTLogoFile}}
+\newcommand{\LCOMPLogoLarge}{\renderLogo{1.75cm}{\LCOMPLogoFile}}
+\newcommand{\UABLogoLarge}{\renderLogo{1.75cm}{\UABLogoFile}}
+\newcommand{\CanindeLogoLarge}{\renderLogo{1.75cm}{\CanindeLogoFile}}
+\newcommand{\LABTECLogoLarge}{\renderLogo{1.75cm}{\LABTECLogoFile}}
+
+% ----------------------------------------------------------
+% Templates: Cabeçalho, Rodapé e Capa
+% ----------------------------------------------------------
+
+% Cabeçalho
+% ----------------------------------------------------------
+% Frame title compacto + linha verde (CORRIGIDO)
+% ----------------------------------------------------------
+\setbeamertemplate{frametitle}{
+  \begin{tikzpicture}[remember picture,overlay]
+    % Posicionamento das logos
+    \node[anchor=north east, xshift=-0.7cm, yshift=-0.2cm] 
+      at (current page.north east) {
+        \ifshowcc\CCLogoSmall\hspace{0.1cm}\fi
+        \ifshowlcomp\LCOMPLogoSmall\hspace{0.1cm}\fi
+        \ifshowcser\CSERLogoSmall\hspace{0.1cm}\fi
+        \ifshowlabtec\LABTECLogoSmall\hspace{0.1cm}\fi
+        \ifshowuab\UABLogoSmall\hspace{0.1cm}\fi
+        \ifshowcaninde\CanindeLogoSmall\hspace{0.1cm}\fi
+        \UFTLogoSmall
+      };
+  \end{tikzpicture}
+
+  % Espaçamento para evitar que o título suba demais
+  \vspace*{0.17cm} 
+  
+  \begin{minipage}{\linewidth}
+    {\usebeamerfont{frametitle}\insertframetitle\par}
+    %\vspace{0.1cm}
+    {\color{verde}\rule{\linewidth}{0.8pt}}
+  \end{minipage}
+}
+
+% Rodapé
+\setbeamertemplate{footline}{
+  \leavevmode
+  \hbox{
+    \begin{beamercolorbox}[wd=\paperwidth, ht=2.2ex, dp=2ex, leftskip=0.8cm, rightskip=0.8cm]{author in head/foot}
+      \scriptsize
+      \textcolor{cinza}{
+        \insertshortauthor \hfill
+        \insertframenumber{} / \inserttotalframenumber
+      }
+    \end{beamercolorbox}
+  }
+}
+
+% Capa
+\setbeamertemplate{title page}{
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=north east, xshift=-1cm, yshift=-0.7cm] 
+      at (current page.north east) {\UFTLogoLarge};
+
+    \node[anchor=north west, xshift=1cm, yshift=-0.7cm] 
+      at (current page.north west) {%
+        \ifshowcc\CCLogoLarge\hspace{0.2cm}\fi
+        \ifshowlcomp\LCOMPLogoLarge\hspace{0.2cm}\fi
+        \ifshowcser\CSERLogoLarge\hspace{0.2cm}\fi
+        \ifshowlabtec\LABTECLogoLarge\hspace{0.2cm}\fi
+        \ifshowuab\UABLogoLarge\hspace{0.2cm}\fi
+        \ifshowcaninde\CanindeLogoLarge\fi
+      };
+  \end{tikzpicture}
+  \vspace{2.2cm}
+  \begin{center}
+    {\usebeamerfont{title}\inserttitle\par}
+    \vspace{0.6cm}
+    {\insertauthor\par}
+    \vspace{0.3cm}
+    {\insertinstitute\par}
+    \vspace{0.3cm}
+    {\insertdate\par}
+  \end{center}
+}
+
+% Ajustes Finais
+\setbeamertemplate{navigation symbols}{}
+\setbeamerfont{footnote}{size=\tiny}
+\setbeamertemplate{footnote}{\insertfootnotetext\par}
+
+\newcounter{finalframe}
+\newcommand{\backupbegin}{\setcounter{finalframe}{\value{framenumber}}}
+\newcommand{\backupend}{\setcounter{framenumber}{\value{finalframe}}}
+
+\endinput

@@ -1,0 +1,19 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+# dados brutos (baixar conforme o README)
+dados/*.csv
+dados/*.geojson
+# auxiliares do LaTeX
+*.aux
+*.log
+*.nav
+*.out
+*.snm
+*.toc
+*.vrb
+*.bbl
+*.blg
+*.bcf
+*.run.xml
+*.synctex.gz
